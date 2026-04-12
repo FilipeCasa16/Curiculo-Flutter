@@ -14,11 +14,11 @@ class CurriculoPage extends StatefulWidget {
 }
 
 class _CurriculoPageState extends State<CurriculoPage> {
-  String nome = "";
-  String resumo = "";
-  String escolaridade = "";
-  String projetos = "";
-  String recomendacoes = "";
+  String nome = "Filipe";
+  String resumo = "Meu nome é Filipe, tenho 17 anos, faço projeto nos Bombeiros e sou estudante de Técnico em Informática.";
+  String escolaridade = "Estou fazendo o 3º ano do Ensino Médio no IFC.";
+  String projetos = "Tenhos trabalhos de aula no GitHub, juntamente desse currículo, um campo minado em flutter e meu primeiro site em HTML.";
+  String recomendacoes = "Participo do projeto Bombeiro Mirins e Aspirantesnos bombeiros voluntários, tendo uma pequena experiência em primeiros socorros.";
 
   @override
   Widget build(BuildContext context) {
