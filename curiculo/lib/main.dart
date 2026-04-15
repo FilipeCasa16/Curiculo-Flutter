@@ -7,7 +7,7 @@ void main() {
   ));
 }
 
-//////////////////// TELA PRINCIPAL ////////////////////////
+// TELA PRINCIPAL
 class CurriculoPage extends StatefulWidget {
   @override
   State<CurriculoPage> createState() => _CurriculoPageState();
@@ -15,10 +15,12 @@ class CurriculoPage extends StatefulWidget {
 
 class _CurriculoPageState extends State<CurriculoPage> {
   String nome = "Filipe";
-  String resumo = "Meu nome é Filipe, tenho 17 anos, faço projeto nos Bombeiros e sou estudante de Técnico em Informática.";
-  String escolaridade = "Estou fazendo o 3º ano do Ensino Médio no IFC.";
-  String projetos = "Tenhos trabalhos de aula no GitHub, juntamente desse currículo, um campo minado em flutter e meu primeiro site em HTML.";
-  String recomendacoes = "Participo do projeto Bombeiro Mirins e Aspirantesnos bombeiros voluntários, tendo uma pequena experiência em primeiros socorros.";
+  String resumo =
+      "Meu nome é Filipe, tenho 17 anos, faço projeto nos Bombeiros e sou estudante de Técnico em Informática.";
+
+  String escolaridade = "";
+  String projetos = "";
+  String recomendacoes = "";
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +28,7 @@ class _CurriculoPageState extends State<CurriculoPage> {
       appBar: AppBar(
         title: Text("Meu Currículo"),
         centerTitle: true,
+        backgroundColor: Colors.green,
         actions: [
           IconButton(
             icon: Icon(Icons.edit),
@@ -55,22 +58,18 @@ class _CurriculoPageState extends State<CurriculoPage> {
             },
           )
         ],
-        backgroundColor: Colors.green,
       ),
       body: ListView(
         padding: EdgeInsets.all(20),
         children: [
-
           Center(
             child: CircleAvatar(
               radius: 75,
               backgroundImage: AssetImage('imagens/Golfe.jpg'),
             ),
           ),
-
           SizedBox(height: 20),
 
-          
           Center(
             child: Text(
               nome,
@@ -80,30 +79,34 @@ class _CurriculoPageState extends State<CurriculoPage> {
 
           SizedBox(height: 10),
 
-        
           Center(
             child: Text(
-              resumo.isEmpty ? "Adicione um resumo sobre você" : resumo,
+              resumo,
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 18, fontStyle: FontStyle.italic),
             ),
           ),
 
           SizedBox(height: 20),
-
-          Divider(), 
-
+          Divider(thickness: 2),
           SizedBox(height: 10),
 
+          // ESCOLARIDADE
           GestureDetector(
-            onTap: () {
-              Navigator.push(
+            onTap: () async {
+              var resultado = await Navigator.push(
                 context,
                 MaterialPageRoute(
                   builder: (context) =>
                       DetalhePage("Escolaridade", escolaridade),
                 ),
               );
+
+              if (resultado != null) {
+                setState(() {
+                  escolaridade = resultado;
+                });
+              }
             },
             child: Card(
               child: ListTile(
@@ -113,15 +116,22 @@ class _CurriculoPageState extends State<CurriculoPage> {
             ),
           ),
 
-        
+          // PROJETOS
           GestureDetector(
-            onTap: () {
-              Navigator.push(
+            onTap: () async {
+              var resultado = await Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => DetalhePage("Projetos", projetos),
+                  builder: (context) =>
+                      DetalhePage("Projetos", projetos),
                 ),
               );
+
+              if (resultado != null) {
+                setState(() {
+                  projetos = resultado;
+                });
+              }
             },
             child: Card(
               child: ListTile(
@@ -131,16 +141,22 @@ class _CurriculoPageState extends State<CurriculoPage> {
             ),
           ),
 
-  
+          // RECOMENDAÇÕES
           GestureDetector(
-            onTap: () {
-              Navigator.push(
+            onTap: () async {
+              var resultado = await Navigator.push(
                 context,
                 MaterialPageRoute(
                   builder: (context) =>
                       DetalhePage("Recomendações", recomendacoes),
                 ),
               );
+
+              if (resultado != null) {
+                setState(() {
+                  recomendacoes = resultado;
+                });
+              }
             },
             child: Card(
               child: ListTile(
@@ -155,34 +171,75 @@ class _CurriculoPageState extends State<CurriculoPage> {
   }
 }
 
-//////////////////// TELA DE DETALHES ////////////////////////
-class DetalhePage extends StatelessWidget {
+// TELA DE DETALHES 
+class DetalhePage extends StatefulWidget {
   final String titulo;
   final String conteudo;
 
   DetalhePage(this.titulo, this.conteudo);
 
   @override
+  State<DetalhePage> createState() => _DetalhePageState();
+}
+
+class _DetalhePageState extends State<DetalhePage> {
+  late List<String> lista;
+
+  @override
+  void initState() {
+    super.initState();
+
+    lista = widget.conteudo.isEmpty
+        ? []
+        : widget.conteudo.split("\n• ").where((e) => e.isNotEmpty).toList();
+
+    if (lista.isNotEmpty && lista[0].startsWith("• ")) {
+      lista[0] = lista[0].replaceFirst("• ", "");
+    }
+  }
+
+
+  void removerItem(int index) {
+    setState(() {
+      lista.removeAt(index);
+      return 
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(titulo),
+        title: Text(widget.titulo),
         backgroundColor: Colors.blue,
       ),
       body: Padding(
         padding: EdgeInsets.all(20),
-        child: Center(
-          child: Text(
-            conteudo.isEmpty ? "" : conteudo,
-            style: TextStyle(fontSize: 18),
-          ),
-        ),
+        child: lista.isEmpty
+            ? Center(
+                child: Text(
+                  "Nenhum item cadastrado",
+                  style: TextStyle(fontSize: 18),
+                ),
+              )
+            : ListView.builder(
+                itemCount: lista.length,
+                itemBuilder: (context, index) {
+                  return ListTile(
+                    title: Text(lista[index]),
+                    trailing: IconButton(
+                      icon: Icon(Icons.delete, color: Colors.red),
+                      onPressed: () => removerItem(index),
+                    ),
+                  );
+                },
+              ),
       ),
     );
   }
 }
 
-//////////////////// TELA DE EDIÇÃO ////////////////////////
+
 class EditarPage extends StatelessWidget {
   final TextEditingController nomeController;
   final TextEditingController resumoController;
@@ -190,13 +247,20 @@ class EditarPage extends StatelessWidget {
   final TextEditingController projetosController;
   final TextEditingController recomendacoesController;
 
+  final String escolaridadeAtual;
+  final String projetosAtual;
+  final String recomendacoesAtual;
+
   EditarPage(String nome, String resumo, String escolaridade, String projetos,
       String recomendacoes)
       : nomeController = TextEditingController(text: nome),
         resumoController = TextEditingController(text: resumo),
-        escolaridadeController = TextEditingController(text: escolaridade),
-        projetosController = TextEditingController(text: projetos),
-        recomendacoesController = TextEditingController(text: recomendacoes);
+        escolaridadeController = TextEditingController(),
+        projetosController = TextEditingController(),
+        recomendacoesController = TextEditingController(),
+        escolaridadeAtual = escolaridade,
+        projetosAtual = projetos,
+        recomendacoesAtual = recomendacoes;
 
   @override
   Widget build(BuildContext context) {
@@ -207,9 +271,8 @@ class EditarPage extends StatelessWidget {
       ),
       body: Padding(
         padding: EdgeInsets.all(20),
-        child: Column(
+        child: ListView(
           children: [
-         
             TextField(
               controller: nomeController,
               decoration: InputDecoration(
@@ -217,62 +280,57 @@ class EditarPage extends StatelessWidget {
                 border: OutlineInputBorder(),
               ),
             ),
-
             SizedBox(height: 20),
-
-            
             TextField(
               controller: resumoController,
               decoration: InputDecoration(
-                labelText: "Resumo/Descrição",
+                labelText: "Resumo",
                 border: OutlineInputBorder(),
               ),
               maxLines: 3,
             ),
-
             SizedBox(height: 20),
-
-         
             TextField(
               controller: escolaridadeController,
               decoration: InputDecoration(
-                labelText: "Escolaridade",
+                labelText: "Adicionar Escolaridade",
                 border: OutlineInputBorder(),
               ),
             ),
-
             SizedBox(height: 20),
-
-          
             TextField(
               controller: projetosController,
               decoration: InputDecoration(
-                labelText: "Projetos",
+                labelText: "Adicionar Projeto",
                 border: OutlineInputBorder(),
               ),
             ),
-
             SizedBox(height: 20),
-
-           
             TextField(
               controller: recomendacoesController,
               decoration: InputDecoration(
-                labelText: "Recomendações",
+                labelText: "Adicionar Recomendação",
                 border: OutlineInputBorder(),
               ),
             ),
-
             SizedBox(height: 30),
-
             ElevatedButton(
               onPressed: () {
                 Navigator.pop(context, [
                   nomeController.text,
                   resumoController.text,
-                  escolaridadeController.text,
-                  projetosController.text,
-                  recomendacoesController.text,
+                  escolaridadeAtual +
+                      (escolaridadeController.text.isNotEmpty
+                          ? "\n• ${escolaridadeController.text}"
+                          : ""),
+                  projetosAtual +
+                      (projetosController.text.isNotEmpty
+                          ? "\n• ${projetosController.text}"
+                          : ""),
+                  recomendacoesAtual +
+                      (recomendacoesController.text.isNotEmpty
+                          ? "\n• ${recomendacoesController.text}"
+                          : ""),
                 ]);
               },
               child: Text("Salvar"),
